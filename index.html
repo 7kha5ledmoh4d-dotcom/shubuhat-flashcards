@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بطاقات استذكار — شبهات حول الحديث (د. إيناس)</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-soft: #f2f0ea;
+    --ink: #1f2421;
+    --muted: #5b655f;
+    --accent: #2f6f5e;
+    --accent-dark: #235547;
+    --accent-soft: #e6f0ec;
+    --border: #dfdace;
+    --warn: #9a5b13;
+    --warn-soft: #fdf4e7;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Dubai', 'Candara', 'Segoe UI', Tahoma, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 36px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .eyebrow {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    line-height: 1.3;
+  }
+
+  .sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0 14px;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip:hover { border-color: var(--accent); }
+  .chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-soft);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+
+  .scene {
+    perspective: 1200px;
+    width: 100%;
+    height: 330px;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.22,.61,.36,1);
+  }
+
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(31, 36, 33, 0.06);
+  }
+
+  .face.back {
+    transform: rotateY(180deg);
+    background: #fcfcfb;
+    border-color: var(--accent);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .badge {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 6px;
+    overflow-y: auto;
+  }
+
+  .q-text {
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .a-text {
+    font-size: 1.06rem;
+    line-height: 1.65;
+    color: var(--ink);
+    text-align: right;
+    width: 100%;
+  }
+
+  .a-text strong { color: var(--accent-dark); }
+
+  .card-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover { border-color: var(--accent); background: var(--surface-soft); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .btn.warn { background: var(--warn-soft); color: var(--warn); border-color: #ecd1a7; }
+  .btn.ok { background: var(--accent-soft); color: var(--accent-dark); border-color: #b7d7cb; }
+
+  .kbd-note {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  @media (max-width: 560px) {
+    .scene { height: 370px; }
+    .face { padding: 18px 16px; }
+    .q-text { font-size: 1.15rem; }
+    .a-text { font-size: 0.98rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">بطاقات استذكار تفاعلية (بنظام NotebookLM)</div>
+    <h1>شبهات حول الحديث — د. إيناس عبد السميع</h1>
+    <p class="sub">تغطية شاملة لأحدث نسخة من المنهج (21 صفحة) وتوزيعة الامتحان (20 + 30 + 50)</p>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="stats">
+    <span id="counter">بطاقة 1 من 1</span>
+    <span id="mastery">حفظتها: 0 | للمراجعة: 0</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div class="scene" id="scene" title="اضغطي لقلب البطاقة">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="card-top">
+          <span class="badge" id="catBadge"></span>
+          <span id="statusBadge"></span>
+        </div>
+        <div class="card-body"><div class="q-text" id="qText"></div></div>
+        <div class="card-hint">اضغطي على البطاقة أو زر المسافة <kbd>Space</kbd> لإظهار الإجابة</div>
+      </div>
+      <div class="face back">
+        <div class="card-top">
+          <span class="badge">الإجابة النموذجية</span>
+          <span id="catBadgeBack"></span>
+        </div>
+        <div class="card-body"><div class="a-text" id="aText"></div></div>
+        <div class="card-hint">حدّدي مستواكِ بالأسفل ثم انتقلي للبطاقة التالية</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn">→ السابقة</button>
+    <button class="btn ok" id="knownBtn">✓ حفظتها</button>
+    <button class="btn warn" id="reviewBtn">↻ راجع تاني</button>
+    <button class="btn primary" id="nextBtn">التالية ←</button>
+  </div>
+  <div class="controls">
+    <button class="btn" id="shuffleBtn">خلط البطاقات</button>
+    <button class="btn" id="onlyReviewBtn">عرض «راجع تاني» فقط</button>
+    <button class="btn" id="resetBtn">إعادة تعيين التقدم</button>
+  </div>
+
+  <div class="kbd-note">اختصارات الكيبورد: <kbd>Space</kbd> قلب البطاقة · <kbd>←</kbd> / <kbd>→</kbd> التنقل · حفظ التقدم تلقائياً في المتصفح</div>
+</div>
+
+<script>
+const CARDS = [
+  // === تعاريف وأصول ===
+  { cat: "تعاريف وأصول", q: "عرّفي الشبهات لغةً واصطلاحاً، مع بيان سبب التسمية والعلاقة.", a: "• <strong>لغةً:</strong> جمع شبهة، أصل واحد يدل على تشابه الشيء لوناً ووصفاً (ومنه معدن «الشبه» وهو النحاس الأصفر يشبه الذهب). واشتباه الأمر: اختلاطه والشك فيه.<br>• <strong>اصطلاحاً:</strong> أمور ومسائل تشبه الحق وتلتبس به بحيث لا يظهر الحق من الباطل ولا الحرام من الحلال بوضوح.<br>• <strong>العلاقة والتسمية:</strong> لأنها تشبه الحق وتشاركه في بعض منه فتلتبس به كما يشبه النحاس الأصفر الذهب." },
+  { cat: "تعاريف وأصول", q: "ما معنى «الشبهات حول الحديث»؟ وما غرض المستشرقين منها؟", a: "هي <strong>الطعون والشكوك</strong> التي يثيرها المستشرقون والمشككون حول الحديث النبوي، <strong>بهدف الطعن في حجيته ومكانته في التشريع الإسلامي</strong>." },
+  { cat: "تعاريف وأصول", q: "عرّفي الإسناد لغةً واصطلاحاً، مع العلاقة بينهما.", a: "• <strong>لغةً:</strong> من العلو والارتفاع في الجبل؛ فكل ما علا من الجبل إسناد.<br>• <strong>اصطلاحاً (معنيان):</strong> (1) رفع الحديث إلى قائله مسنداً، (2) سلسلة الرواة الذين نقلوا الحديث واحداً تلو الآخر.<br>• <strong>العلاقة:</strong> كما يتطلب صعود الجبل التدرج من أسفل لأعلى، كذلك الإسناد يرتقي من شيخ إلى شيخه حتى منتهاه." },
+  { cat: "تعاريف وأصول", q: "اذكري أهمية الإسناد وثمرته في حفظ السنة (7 ثمرات).", a: "1- معرفة صحة الحديث أو ضعفه.<br>2- نقد المتن.<br>3- الوقوف على علل الحديث.<br>4- تفسير الأحاديث بعضها ببعض.<br>5- الرحلة إلى المصادر بحثاً عن العلوّ.<br>6- الكتب الحديثية المسندة.<br>7- نشأة علم الجرح والتعديل." },
+  { cat: "تعاريف وأصول", q: "اذكري منزلة السنة النبوية من الدين مع مثال لكل وجه.", a: "1- <strong>مبينة للقرآن ومؤكدة له:</strong> حديث «بُني الإسلام على خمس» (تأكيد)، «صلوا كما رأيتموني أصلي» (بيان).<br>2- <strong>شارحة لمجمله ومفصلة لمشكله:</strong> تفسير «بظلم» في آية الأنعام بـ <strong>الشرك</strong>.<br>3- <strong>مخصصة لعامه ومقيدة لمطلقه:</strong> النهي عن الوصية بأكثر من الثلث، وحديث «لا نورث ما تركناه صدقة».<br>4- <strong>مستقلة بالتشريع:</strong> تحريم الحمر الأهلية، والجمع بين المرأة وعمتها وخالتها." },
+  { cat: "تعاريف وأصول", q: "ما أدلة حجية السنة النبوية الثلاثة؟", a: "1- <strong>القرآن الكريم:</strong> ﴿مَن يُطِعِ الرَّسُولَ فَقَدْ أَطَاعَ اللَّهَ﴾، ﴿وَمَا آتَاكُمُ الرَّسُولُ فَخُذُوهُ...﴾.<br>2- <strong>السنة النبوية:</strong> حديث العرباض بن سارية: «عليكم بسنتي وسنة الخلفاء الراشدين...».<br>3- <strong>الإجماع:</strong> إجماع الصحابة والعلماء من بعدهم على الاحتجاج بها." },
+  { cat: "تعاريف وأصول", q: "ما الفرق الدقيق بين: العدالة، التقوى، المروءة؟", a: "• <strong>العدالة:</strong> ملكة تحمل على ملازمة <strong>التقوى والمروءة</strong>.<br>• <strong>التقوى:</strong> امتثال المأمورات واجتناب المنهيات مما يخل بالعدالة كالشرك والفسق والبدعة.<br>• <strong>المروءة:</strong> آداب نفسانية تحمل على الوقوف عند محاسن الأخلاق وجميل العادات (مرجعها للعادة والعرف)." },
+  { cat: "تعاريف وأصول", q: "عرّفي الصحابي، وهل يُشترط طول الصحبة أو الجهاد؟", a: "هو <strong>من لقي النبي ﷺ مؤمناً به ومات على ذلك</strong> (فإن ارتد ومات على ردته بطلت صحبته).<br><strong>لا يُشترط</strong> طول الوقت ولا الجهاد ولا الإنفاق في سبيل الله." },
+  { cat: "تعاريف وأصول", q: "عرّفي الإسرائيليات، واذكري أقسامها عند ابن تيمية.", a: "<strong>الإسرائيليات:</strong> ما يُروى عن بني إسرائيل من الحكايات (وإسرائيل هو يعقوب عليه السلام).<br><strong>أقسامها عند ابن تيمية (3):</strong> (1) ما شهد شرعنا <strong>بصحته</strong> (يُقبل)، (2) ما شهد شرعنا <strong>بكذبه</strong> (يُردّ)، (3) <strong>مسكوت عنه</strong> (لا نصدقه ولا نكذبه)." },
+  { cat: "تعاريف وأصول", q: "عرّفي التدليس، وقارني بين نوعيه في المنهج.", a: "<strong>التدليس:</strong> أن يروي الراوي عمن لقيه ما لم يسمعه منه، أو عمن عاصره ولم يلقه ما لم يسمعه منه.<br>• <strong>تدليس الشيوخ:</strong> أن يروي عن شيخ واحد فيسميه مرة ويكنيه مرة أخرى إيهاماً بكثرة شيوخه (وتقريباً هو المنسوب لأبي هريرة).<br>• <strong>تدليس التسوية:</strong> إسقاط الضعيف في الإسناد والرواية عن الثقة (<strong>أقبح أنواع التدليس</strong>)." },
+  { cat: "تعاريف وأصول", q: "عرّفي الحديث المدرج مع مثال.", a: "هو الذي ذكر فيه الراوي <strong>كلاماً لنفسه أو لغيره فيرويه متصلاً</strong> فيُتوهم أنه من الحديث (وقيل: ما فيه زيادة ليست منه).<br><strong>مثال:</strong> زيادة أبي هريرة: «أسبغوا الوضوء، وويل للأعقاب من النار»." },
+
+  // === تدوين ورواية ===
+  { cat: "تدوين ورواية", q: "ما أسباب عدم كتابة الحديث في العصر النبوي؟", a: "1- الاعتماد على قوة حفظهم وسيلان أذهانهم.<br>2- عدم توفر أدوات الكتابة (وقلة عدد الكتبة).<br>3- خشية اختلاط الحديث بالقرآن الكريم." },
+  { cat: "تدوين ورواية", q: "كيف وفّق العلماء بين النهي عن كتابة الحديث والإذن فيها؟", a: "دليل النهي: «لا تكتبوا عني ومن كتب عني غير القرآن فليمحه»، ودليل الإذن: «اكتبوا لأبي شاه».<br><strong>التوفيق:</strong> (1) خشية الالتباس بالقرآن، (2) النهي كان <strong>لمن يُوثق بحفظه</strong>، (3) الإذن كان <strong>لمن خيف عليه النسيان</strong> وعدم الضبط، (4) وقيل: نُسخ النهي بالإذن بعد استقرار القرآن." },
+  { cat: "تدوين ورواية", q: "اذكري أطوار تدوين السنة الثلاثة باختصار.", a: "1- <strong>الطور الأول (أواخر القرن 1 هـ):</strong> دعوة عمر بن عبد العزيز للجمع العام (الزهري، مالك، الثوري، ابن المبارك).<br>2- <strong>الطور الثاني (أوائل القرن 2 هـ):</strong> إفراد حديث النبي ﷺ في المسانيد (أحمد، ابن راهويه) والصحاح والسنن (البخاري، مسلم، السنن الأربعة).<br>3- <strong>الطور الثالث (القرن 3 هـ):</strong> أزهر قرون جمع السنة وتدوينها وتنقيحها من الموضوعات." },
+  { cat: "تدوين ورواية", q: "ما الفرق الزمني بين التدوين الخاص والتدوين العام للسنة؟", a: "• <strong>التدوين الخاص:</strong> وُجد في القرن <strong>الأول</strong> الهجري.<br>• <strong>التدوين العام:</strong> كان في أوائل القرن <strong>الثاني</strong> الهجري." },
+  { cat: "تدوين ورواية", q: "اذكري مثالين من المنهج على «الرحلة في طلب العلم».", a: "1- رحلة <strong>جابر بن عبد الله الأنصاري</strong> مسيرة شهر إلى عبد الله بن أنيس في حديث واحد.<br>2- رحلة <strong>أبو أيوب الأنصاري</strong> إلى عقبة بن عامر بمصر في حديث واحد." },
+  { cat: "تدوين ورواية", q: "ما شروط الرواية المقبولة الأربعة؟", a: "1- <strong>الإسلام</strong> (يُقبل تحمّل الكافر وأداؤه مسلماً).<br>2- <strong>التكليف</strong>: البلوغ والعقل معاً (يُقبل تحمّل الصبي المميز وأداؤه بعد البلوغ).<br>3- <strong>العدالة</strong>: ملازمة التقوى والمروءة.<br>4- <strong>الضبط</strong>: نوعان (<strong>ضبط الصدر</strong> و<strong>ضبط الكتاب</strong>)." },
+  { cat: "تدوين ورواية", q: "قارني بين الرواية باللفظ والرواية بالمعنى، وما شروط المعنى؟", a: "• <strong>باللفظ:</strong> هي <strong>الأصل المقدم</strong>، وتكثر في الأحاديث القصيرة وجوامع الكلم (المؤمن للمؤمن كالبنيان).<br>• <strong>بالمعنى:</strong> <strong>رخصة</strong> مقيدة، <strong>لا تجوز في الكتب المدونة</strong>، وتكثر في الطويلة في كلمة أو كلمتين (حديث بدء الوحي).<br>• <strong>شروطها:</strong> العلم بالعربية ودقائقها · اليقين بأداء المعنى كاملاً · ألا يُتعبّد بلفظه · عدم الإخلال بالمراد." },
+  { cat: "تدوين ورواية", q: "ما نص حديث «عرض السنة على القرآن»؟ وما الرد عليه؟", a: "<strong>نصّه:</strong> «إذا جاءكم عني حديث فاعرضوه على كتاب الله فما وافقه فخذوه وما خالفه فاتركوه».<br><strong>الرد:</strong> <strong>حديث موضوع مختلق</strong> وضعه الزنادقة لإهمال الأحاديث، ويكذّبه قوله تعالى: ﴿وَمَا آتَاكُمُ الرَّسُولُ فَخُذُوهُ وَمَا نَهَاكُمْ عَنْهُ فَانتَهُوا﴾." },
+
+  // === أعلام وتواريخ ===
+  { cat: "أعلام وتواريخ", q: "من هو محمود أبو رية؟ ومتى أصدر كتابه؟ ومن ردّ عليه؟", a: "• نشر مقالاً بعنوان <strong>«الحديث المحمدي»</strong> (مصطلح استشراقي يتفادى لفظ النبي/الرسول).<br>• أصدر كتاب <strong>«أضواء على السنة المحمدية»</strong> سنة <strong>1958م</strong>.<br>• ردّ عليه د. <strong>محمد أبو شهبة</strong> بكتاب <strong>«الدفاع عن السنة»</strong> (ومجلة الأزهر)، و<strong>المعلمي اليماني</strong> بكتاب <strong>«الأنوار الكاشفة»</strong>." },
+  { cat: "أعلام وتواريخ", q: "اذكري النقد الإجمالي لكتاب «أضواء على السنة المحمدية» (7 نقاط).", a: "1- دعاوى عريضة بلا أدلة أو بأدلة قاصرة.<br>2- الاعتماد على كلام المستشرقين كأدلة.<br>3- كثرة النقول بلا فائدة وإيجاز مخل.<br>4- الاستشهاد بأحاديث منكرة وموضوعة.<br>5- التعميم بأن كل فضائل الصحابة والبلدان موضوعة.<br>6- التحامل الشديد على أبي هريرة.<br>7- نبذ المدافعين بألقاب منفّرة (الحشوية، المقلدة والجامدين)." },
+  { cat: "أعلام وتواريخ", q: "من هو كعب الأحبار؟ ومتى توفي؟", a: "هو <strong>كعب بن مانع</strong>، <strong>تابعي مشهور</strong> أدرك زمن النبي ﷺ ولم يره، أسلم في خلافة أبي بكر وصحب عمر وأكثر في الرواية عنه. وثّقه الأئمة (قال الذهبي: حسن الإسلام متين الديانة). توفي سنة <strong>32 هـ</strong>." },
+  { cat: "أعلام وتواريخ", q: "من هو وهب بن منبه؟ ومتى توفي؟ (إضافة النسخة الجديدة)", a: "هو <strong>أبو عبد الله اليمني الصنعاني</strong>، من الأبناء، <strong>تابعي جليل</strong> لم يدرك النبي ﷺ، روايته للأحاديث قليلة وأخباره غالبة في الإسرائيليات. وثّقه الأئمة ولم يُؤثر عنه كذب أو وضع. توفي سنة <strong>110 هـ</strong> (وقيل 114 هـ)." },
+  { cat: "أعلام وتواريخ", q: "من هو تميم الداري؟ ومتى توفي؟", a: "الصحابي الجليل <strong>تميم بن أوس الداري</strong>، كان نصرانياً وقدم المدينة فأسلم وغزا مع النبي ﷺ، وكان <strong>راهب أهل فلسطين</strong> (وحبر المؤمنين). قيل توفي سنة <strong>40 هـ</strong>." },
+
+  // === شبهات وتفنيد ===
+  { cat: "شبهات وتفنيد", q: "ما علامات الحديث الموضوع؟ ولماذا يقل نقد المتن أحياناً؟", a: "• <strong>علامات الموضوع:</strong> ركاكة اللفظ والمعنى · مخالفة الحس والعقل · مخالفة القرآن أو السنة المتواترة.<br>• <strong>أسباب قلة نقد المتن أحياناً:</strong> (1) الإسناد طريق المتن، (2) قد يكون مما لا تستقل العقول بإدراكه، (3) من قبيل <strong>المجاز</strong> (سجود الشمس تحت العرش)، (4) من <strong>الغيبيات</strong>، (5) مما أثبت <strong>العلم الحديث</strong> إعجازه (ولوغ الكلب)." },
+  { cat: "شبهات وتفنيد", q: "فنّدي دعوى «دائرة المعارف الإسلامية» بأن الأحاديث من وضع أصحاب النفوذ.", a: "1- إسراف في الحكم؛ فالأحاديث ثابتة بطرق موثوقة.<br>2- احتاط المحدثون في الجمع والتصنيف وميّزوا الموضوع من المقبول.<br>3- كتّاب الموسوعة مستشرقون اعتمدوا مصادر تاريخية مشكوكاً فيها ونُشرت دون تنقيح علمي، وقد ردّ عليهم علماء المسلمين." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة الطعن في معاوية بن أبي سفيان رضي الله عنه.", a: "1- <strong>لم يكن من الطلقاء</strong> بل أسلم قبل فتح مكة.<br>2- أبوه (أبو سفيان) هو المتفق على أنه من المؤلفة قلوبهم.<br>3- ثبتت في فضله أحاديث صحيحة («اللهم علّم معاوية الكتاب... اللهم اجعله هادياً مهدياً»).<br>4- كان من <strong>كتّاب الوحي</strong>.<br>5- غرض الطعن تشويه الدولة الأموية وفتوحاتها." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة التناقض بين حديث عبد الله بن سليمان و«نضّر الله امرأ».", a: "التناقض <strong>ظاهري فقط</strong>؛ فقد بيّن النبي ﷺ جواز الرواية بالمعنى بشروط، ثم حثّ في حديث «نضّر الله امرأ» على حفظ المسموع وأدائه بلفظه؛ فالمحدثون يقدّمون الرواية باللفظ على المعنى." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة إسقاط لفظ «متعمداً» من حديث «من كذب عليّ».", a: "أثبتت روايات الصحيحين وغيرهما لفظ <strong>(متعمداً)</strong>. ورغم أنه لا إثم على المخطئ في الشريعة، إلا أن المحدثين جعلوا الخطأ والنسيان نوعاً من <strong>الوهم والغلط</strong> يُطعن به في عدالة الراوي وضبطه." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة تعدد روايات التشهد والإسلام والإيمان.", a: "تعددت ألفاظها <strong>لتعدد الوقائع والأوقات</strong>، وليبيّن النبي ﷺ أن صيغ التشهد كلها جائزة. ورجّح الأئمة تشهد <strong>ابن عباس</strong> لأنه أجمع وأكثر لفظاً." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة الطعن في كعب الأحبار (قول معاوية «لنبلو عليه الكذب»).", a: "1- وثّقه الأئمة ولم يضعّفه أحد.<br>2- أول عبارة معاوية <strong>مدح صريح</strong> («إن كان من أصدق هؤلاء»).<br>3- الخطأ منشؤه أهل الكتاب السابقين الذين بدّلوا وحرّفوا، والخطأ غير المتعمد لا يُعد كذباً.<br>4- البشارة بالنبي ﷺ شهد بها القرآن." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة الطعن في وهب بن منبه (الإضافة الجديدة).", a: "1- تابعي جليل وثّقه الأئمة ولم يُؤثر عنه كذب أو وضع.<br>2- روايته في الأحكام قليلة، وأخذه عن أهل الكتاب في باب القصص والأخبار فقط.<br>3- <strong>تقسيم ابن تيمية للإسرائيليات:</strong> ما شهد شرعنا بصحته، وما شهد بكذبه، والمسكوت عنه." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة حديث المعراج (مراجعة موسى عليه السلام في تخفيف الصلاة).", a: "1- ذكر موسى ليس إسرائيلياً وإلا لأصبحت كل أحاديث الأنبياء إسرائيليات.<br>2- لم يروه أحد من مسلمي أهل الكتاب.<br>3- روايات تخفيف الصلاة <strong>متفق عليها</strong> (البخاري ومسلم).<br>4- الحكمة: <strong>الشفقة على الأمة الإسلامية</strong>." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة الطعن في حديث فضل بيت المقدس «لا تُشدّ الرحال».", a: "1- الحديث صحيح <strong>متفق عليه</strong> (البخاري ومسلم).<br>2- فضل بيت المقدس ثابت بالقرآن: ﴿سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ...﴾.<br>3- قول السيدة ميمونة فهمته من قول النبي ﷺ لجابر وقت فتح مكة «صلّ هاهنا»؛ فمن نذر في مفضول أجزأته الصلاة في الأفضل." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة فضل الشام وحديث «لا تزال طائفة».", a: "1- لا فائدة تعود على اليهود منه وهم يعتقدون أنهم شعب الله المختار.<br>2- الحديث صحيح <strong>متفق عليه</strong>.<br>3- الطاعن يرد الصحيحين وينقل من كتب بلا إسناد (مثل نهاية الأرب).<br>4- النبي ﷺ دعا للشام: «اللهم بارك في شامنا...»." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة حديث الاستسقاء بالعباس رضي الله عنه.", a: "1- <strong>رواه البخاري في صحيحه</strong> فهو حديث صحيح.<br>2- الاستسقاء له صور متعددة (دعاء، صلاة، خطبة جمعة).<br>3- لا يوجد في إسناده كعب الأحبار.<br>4- التوسل بدعاء العباس (أنه حيّ) لا بذاته." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة قصة الجساسة والدجال.", a: "1- لم ينفرد به مسلم، ورواته ثقات، وحدّث به النبي ﷺ على المنبر.<br>2- كيف يسكت الوحي لو كانت كذباً؟<br>3- الدجال ثابت بأحاديث كثيرة أخرى.<br>4- الدابة مذكورة في القرآن: ﴿دَابَّةً مِّنَ الْأَرْضِ تُكَلِّمُهُمْ﴾.<br>5- كثير من الأماكن لم تُكتشف بعد." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة حديث «ما من بني آدم مولود إلا يمسه الشيطان...».", a: "1- حديث صحيح <strong>متفق عليه</strong>، استجابة لدعوة أم مريم: ﴿وَإِنِّي أُعِيذُهَا بِكَ وَذُرِّيَّتَهَا مِنَ الشَّيْطَانِ الرَّجِيمِ﴾.<br>2- ليس فيه تفضيل عيسى على محمد ﷺ؛ بل استُخرج حظ الشيطان من نبينا في شق الصدر.<br>3- الزمخشري لا يُرجع إليه في صحيح الحديث، وردّ عليه ابن حجر." },
+  { cat: "شبهات وتفنيد", q: "فنّدي شبهة شق صدر النبي ﷺ (ومقارنتها بالصلب).", a: "1- صحيح ثابت وقع <strong>مرتين</strong> (حليمة السعدية + الإسراء والمعراج).<br>2- لا مقارنة مع الصلب الباطل المنفي بالقرآن ﴿وَمَا قَتَلُوهُ وَمَا صَلَبُوهُ﴾.<br>3- لا يُستبعد حديثاً لوجود عمليات القلب المفتوح." },
+
+  // === أبو هريرة وعدالة الصحابة ===
+  { cat: "أبو هريرة", q: "كيف تردّين على من شكك في قاعدة «عدالة الصحابة جميعاً»؟", a: "• <strong>نقداً/نقلاً:</strong> آيات ﴿وَكَذَلِكَ جَعَلْنَاكُمْ أُمَّةً وَسَطًا﴾، ﴿لَقَدْ رَضِيَ اللَّهُ عَنِ الْمُؤْمِنِينَ إِذْ يُبَايِعُونَكَ﴾، ﴿وَالسَّابِقُونَ الْأَوَّلُونَ...﴾ + أحاديث «خير القرون قرني» و«الله الله في أصحابي».<br>• <strong>عقلاً:</strong> القصد من الطعن في الصحابة إسقاط السنة وفهم القرآن بدونها فينحرف المسلمون." },
+  { cat: "أبو هريرة", q: "اذكري أسباب كثرة رواية أبي هريرة رغم صحبته 3–4 سنوات فقط.", a: "1- تفرّغه للعلم والرواية.<br>2- دوام ملازمته للنبي ﷺ في السفر والحضر.<br>3- دعاء النبي ﷺ له بألا ينسى.<br>4- عدم انشغاله بالشؤون السياسية.<br>5- كثرة تلاميذه.<br>6- تأخر وفاته رضي الله عنه." },
+  { cat: "أبو هريرة", q: "فنّدي شبهة عزل عمر لأبي هريرة وقوله: «أكثرتَ يا أبا هريرة».", a: "• لم يتهمه عمر بالكذب أو الخيانة؛ والدليل أنه عرض عليه إمارة البحرين مرة أخرى فأباها أبو هريرة وتفرّغ للرواية.<br>• قول عمر «أكثرت» أمرٌ <strong>بالتحوّط والتثبّت</strong> في الرواية." },
+  { cat: "أبو هريرة", q: "فنّدي قصة «مضيرة معاوية أدسم والصلاة خلف علي أفضل».", a: "قصة <strong>باطلة</strong>؛ لأن عليّاً رضي الله عنه كان <strong>بالكوفة</strong> ومعاوية <strong>بالشام</strong>، ولم يخرج أبو هريرة من المدينة إلا للبحرين ثم عاد للمدينة ولم يذهب للكوفة ولا للشام." },
+  { cat: "أبو هريرة", q: "فنّدي شبهة قلة الأدب والوقار عن أبي هريرة (مع عائشة وزوجته).", a: "• <strong>مع السيدة عائشة:</strong> الرواية الصحيحة بدأها بـ «يا أمّاه» احتراماً وتوقيراً، ولم تنكر عليه بل قالت «لعلّه».<br>• <strong>مع زوجته بسرة بنت غزوان:</strong> لم يذكر الطاعن بقية الرواية «فالحمد لله الذي جعل الدين قواماً وجعل أبا هريرة إماماً»؛ وكانت تتفاخر بزواجها منه." },
+  { cat: "أبو هريرة", q: "ما نوعا المزاح في المنهج؟ وكيف نردّ على اتهام أبي هريرة بكثرة المزاح؟", a: "• <strong>النوع الأول (ساقط):</strong> مبني على عدم تقدير العواقب ويخلّ بالمروءة والصدق والأمانة (لم يكن عنده).<br>• <strong>النوع الثاني (عالٍ طريف):</strong> لا إخلال فيه ولا أذى؛ وهو مزاح أبي هريرة المحمود، وكان يمزح أحياناً ليبيّن حكماً شرعياً." },
+  { cat: "أبو هريرة", q: "فنّدي شبهة اختلاق أبي هريرة لحديث «إذا لم تحلوا حراماً...».", a: "حديث موضوع، <strong>وراويه ليس أبا هريرة</strong>، إنما هو <strong>عبد الله بن أُكيمة الليثي</strong> كما أورده أبو رية نفسه في كتابه! والأحاديث الموضوعة لم تُدسّ إلا بعد عصر الصحابة." },
+  { cat: "أبو هريرة", q: "فنّدي اتهام أبي هريرة بالتدليس.", a: "1- القائل عن شعبة راوٍ ضعيف، والرواية المنسوبة لشعبة <strong>ضعيفة</strong>.<br>2- على فرض صحتها فالمراد <strong>تدليس الصحابة</strong>، ولا جرح فيه لأن <strong>الصحابة كلهم عدول</strong>.<br>3- وتقريباً تدليس الشيوخ هو النوع الذي ذُكر عنه." },
+
+  // === صح/غلط وفخاخ ===
+  { cat: "فخاخ صح/غلط", q: "فخ: من مؤلف «الأنوار الكاشفة»؟ ومن مؤلف «الدفاع عن السنة»؟", a: "• <strong>الأنوار الكاشفة:</strong> عبد الرحمن بن يحيى <strong>المعلمي اليماني</strong>.<br>• <strong>الدفاع عن السنة:</strong> د. <strong>محمد أبو شهبة</strong>.<br>• <strong>أضواء على السنة المحمدية:</strong> <strong>محمود أبو رية</strong> (1958م)." },
+  { cat: "فخاخ صح/غلط", q: "فخ التواريخ الأربع في المنهج — اذكري كل تاريخ وصاحبه.", a: "• <strong>32 هـ:</strong> وفاة كعب الأحبار.<br>• <strong>40 هـ:</strong> وفاة تميم الداري.<br>• <strong>110 هـ:</strong> وفاة وهب بن منبه (وقيل 114 هـ).<br>• <strong>1958م:</strong> صدور كتاب «أضواء على السنة المحمدية» لأبي رية." },
+  { cat: "فخاخ صح/غلط", q: "فخ: هل معاوية بن أبي سفيان من الطلقاء؟ ومن الذي كان من المؤلفة قلوبهم؟", a: "<strong>لأ؛</strong> معاوية <strong>لم يكن من الطلقاء</strong> بل أسلم قبل فتح مكة، وأبوه (<strong>أبو سفيان</strong>) هو المتفق على أنه من المؤلفة قلوبهم." },
+  { cat: "فخاخ صح/غلط", q: "فخ: لماذا استخدم المستشرقون وأبو رية مصطلح «الحديث المحمدي» بدل «النبوي»؟", a: "لأن وصفه بـ «النبوي» أو «الرسول» يُلزمهم بالاعتراف بنبوته ورسالته ﷺ، فهم يتفادونه تهرباً من الإقرار بالنبوة." }
+];
+
+const STORE_KEY = "shubuhat_flashcards_v1";
+let state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+let activeCat = "الكل";
+let onlyReview = false;
+let view = [];
+let idx = 0;
+
+const cats = ["الكل", ...new Set(CARDS.map(c => c.cat))];
+const filtersEl = document.getElementById("filters");
+const cardEl = document.getElementById("card");
+const sceneEl = document.getElementById("scene");
+const qText = document.getElementById("qText");
+const aText = document.getElementById("aText");
+const catBadge = document.getElementById("catBadge");
+const catBadgeBack = document.getElementById("catBadgeBack");
+const statusBadge = document.getElementById("statusBadge");
+const counterEl = document.getElementById("counter");
+const masteryEl = document.getElementById("mastery");
+const progressBar = document.getElementById("progressBar");
+const onlyReviewBtn = document.getElementById("onlyReviewBtn");
+
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+function buildFilters() {
+  filtersEl.innerHTML = "";
+  cats.forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "chip" + (cat === activeCat ? " active" : "");
+    const count = cat === "الكل" ? CARDS.length : CARDS.filter(c => c.cat === cat).length;
+    b.textContent = `${cat} (${count})`;
+    b.onclick = () => {
+      activeCat = cat;
+      onlyReview = false;
+      onlyReviewBtn.textContent = "عرض «راجع تاني» فقط";
+      buildView();
+      buildFilters();
+    };
+    filtersEl.appendChild(b);
+  });
+}
+
+function buildView(shuffle = false) {
+  view = CARDS.map((c, i) => ({ ...c, id: i })).filter(c => {
+    const matchCat = activeCat === "الكل" || c.cat === activeCat;
+    const matchRev = !onlyReview || state[c.id] === "review";
+    return matchCat && matchRev;
+  });
+  if (shuffle) {
+    for (let i = view.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [view[i], view[j]] = [view[j], view[i]];
+    }
+  }
+  idx = 0;
+  render();
+}
+
+function renderStats() {
+  const known = Object.values(state).filter(v => v === "known").length;
+  const rev = Object.values(state).filter(v => v === "review").length;
+  masteryEl.textContent = `حفظتها: ${known} | للمراجعة: ${rev}`;
+  const pct = Math.round((known / CARDS.length) * 100);
+  progressBar.style.width = `${pct}%`;
+}
+
+function render() {
+  cardEl.classList.remove("flipped");
+  renderStats();
+  if (!view.length) {
+    counterEl.textContent = "لا توجد بطاقات هنا";
+    catBadge.textContent = activeCat;
+    catBadgeBack.textContent = activeCat;
+    statusBadge.textContent = "";
+    qText.textContent = onlyReview ? "ممتازة! لا توجد بطاقات معلّمة بـ «راجع تاني» حالياً." : "لا توجد بطاقات.";
+    aText.textContent = "اختاري قسماً آخر من الأعلى.";
+    return;
+  }
+  const c = view[idx];
+  counterEl.textContent = `بطاقة ${idx + 1} من ${view.length}`;
+  catBadge.textContent = c.cat;
+  catBadgeBack.textContent = c.cat;
+  const st = state[c.id];
+  statusBadge.textContent = st === "known" ? "✓ حفظتها" : st === "review" ? "↻ راجع تاني" : "جديدة";
+  qText.textContent = c.q;
+  aText.innerHTML = c.a;
+}
+
+sceneEl.onclick = () => cardEl.classList.toggle("flipped");
+
+document.getElementById("nextBtn").onclick = () => {
+  if (!view.length) return;
+  idx = (idx + 1) % view.length;
+  render();
+};
+
+document.getElementById("prevBtn").onclick = () => {
+  if (!view.length) return;
+  idx = (idx - 1 + view.length) % view.length;
+  render();
+};
+
+document.getElementById("knownBtn").onclick = () => {
+  if (!view.length) return;
+  state[view[idx].id] = "known";
+  save();
+  if (idx < view.length - 1) idx++;
+  render();
+};
+
+document.getElementById("reviewBtn").onclick = () => {
+  if (!view.length) return;
+  state[view[idx].id] = "review";
+  save();
+  if (idx < view.length - 1) idx++;
+  render();
+};
+
+document.getElementById("shuffleBtn").onclick = () => buildView(true);
+
+onlyReviewBtn.onclick = () => {
+  onlyReview = !onlyReview;
+  onlyReviewBtn.textContent = onlyReview ? "عرض الكل" : "عرض «راجع تاني» فقط";
+  buildView(false);
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  if (!confirm("إعادة تعيين علامات الحفظ والمراجعة؟")) return;
+  state = {};
+  save();
+  onlyReview = false;
+  onlyReviewBtn.textContent = "عرض «راجع تاني» فقط";
+  buildView(false);
+};
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); cardEl.classList.toggle("flipped"); }
+  else if (e.key === "ArrowLeft") { document.getElementById("nextBtn").click(); }
+  else if (e.key === "ArrowRight") { document.getElementById("prevBtn").click(); }
+});
+
+buildFilters();
+buildView(false);
+</script>
+</body>
+</html>
